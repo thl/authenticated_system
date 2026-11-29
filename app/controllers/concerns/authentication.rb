@@ -69,12 +69,13 @@ module Authentication
     # Attempt to login by an expiring token in the cookie.
     def login_from_remember_token
       if cookies.encrypted.signed[:auth_token].present?
-        user = User.find_by(remember_token: cookies.encrypted.signed[:auth_token])
+        user = AuthenticatedSystem::User.find_by(remember_token: cookies.encrypted.signed[:auth_token])
         if user&.remember_token_valid?
           AuthenticatedSystem::Current.user = user
         else
           user&.forget_me
           cookies.delete(:auth_token)
+          nil
         end
       end
     end
